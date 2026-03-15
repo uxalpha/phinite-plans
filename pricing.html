@@ -1,0 +1,1785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phinite — Select a Plan</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
+      background: #f7f7fb;
+      color: #111827;
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    a { text-decoration: none; }
+
+    /* ── Page wrapper ─────────────────────────────── */
+    .page {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 36px 24px 80px;
+    }
+
+    /* ── Header ───────────────────────────────────── */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 40px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+    }
+
+    .logo-icon {
+      width: 30px;
+      height: 30px;
+    }
+
+    .logo-name {
+      font-size: 19px;
+      font-weight: 700;
+      color: #111827;
+      letter-spacing: -0.3px;
+    }
+
+    .btn-back {
+      padding: 7px 18px;
+      border: 1.5px solid #6B4EFF;
+      border-radius: 7px;
+      background: transparent;
+      color: #6B4EFF;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.18s, color 0.18s;
+    }
+    .btn-back:hover { background: #6B4EFF; color: white; }
+
+    /* ── Page Title ───────────────────────────────── */
+    .page-title { margin-bottom: 28px; }
+    .page-title h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+    .page-title p  { font-size: 13px; color: #6B7280; }
+
+    /* ── Plan Cards ───────────────────────────────── */
+    .plan-cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 48px;
+    }
+
+    .plan-card {
+      background: white;
+      border: 1.5px solid #E5E7EB;
+      border-radius: 10px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      transition: box-shadow 0.18s, border-color 0.18s;
+    }
+    .plan-card:hover {
+      box-shadow: 0 4px 20px rgba(107,78,255,0.10);
+      border-color: #c4b5fd;
+    }
+
+    .plan-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #6B4EFF;
+      margin-bottom: 10px;
+      letter-spacing: 0.01em;
+    }
+
+    .plan-price {
+      font-size: 34px;
+      font-weight: 800;
+      color: #111827;
+      line-height: 1;
+      margin-bottom: 3px;
+    }
+    .plan-price sup {
+      font-size: 16px;
+      font-weight: 700;
+      vertical-align: super;
+    }
+    .plan-price-sub {
+      font-size: 11.5px;
+      color: #6B7280;
+      margin-bottom: 16px;
+      line-height: 1.4;
+    }
+
+    .plan-includes-heading {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #9CA3AF;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 8px;
+    }
+
+    .plan-includes {
+      list-style: none;
+      flex: 1;
+    }
+    .plan-includes li {
+      font-size: 12px;
+      color: #374151;
+      padding: 2.5px 0 2.5px 14px;
+      position: relative;
+    }
+    .plan-includes li::before {
+      content: '•';
+      position: absolute;
+      left: 0;
+      color: #6B4EFF;
+      font-size: 13px;
+    }
+
+    .plan-view-details {
+      display: block;
+      text-align: center;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #F3F4F6;
+      font-size: 12px;
+      color: #6B4EFF;
+      cursor: pointer;
+    }
+    .plan-view-details:hover { text-decoration: underline; }
+
+    /* ── Comparison Table Container ───────────────── */
+    .table-container {
+      background: white;
+      border: 1px solid #E5E7EB;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 36px;
+    }
+
+    /* ── Section Header ───────────────────────────── */
+    .section-header {
+      background: #EEEAFF;
+      padding: 13px 20px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    /* ── Table ────────────────────────────────────── */
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+
+    /* ── Uniform 5-column grid: 30% header + 4×17.5% plan cols ── */
+    table col.col-feature { width: 30%; }
+    table col.col-plan    { width: 17.5%; }
+
+    table thead th {
+      padding: 13px 16px;
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #374151;
+      border-bottom: 1px solid #F3F4F6;
+      background: white;
+      overflow: hidden;
+    }
+    table thead th:first-child { text-align: left; }
+
+    table tbody tr { border-bottom: 1px solid #F3F4F6; }
+    table tbody tr:last-child { border-bottom: none; }
+    table tbody tr:hover { background: #FAFAFA; }
+
+    table tbody td {
+      padding: 13px 16px;
+      text-align: center;
+      font-size: 13px;
+      color: #374151;
+      vertical-align: middle;
+      overflow: visible;
+    }
+    table tbody td:first-child {
+      text-align: left;
+      color: #111827;
+    }
+    .feature-cell {
+      display: flex;
+      align-items: center;
+      gap: 0;
+    }
+
+    /* ── Check / Dash icons ───────────────────────── */
+    .check {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      background: #374151;
+      border-radius: 50%;
+      color: white;
+      font-size: 10px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .dash { color: #D1D5DB; font-size: 18px; font-weight: 400; }
+    .val { font-size: 12.5px; color: #374151; }
+
+    /* ── Tooltip ──────────────────────────────────── */
+    .tip-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      margin-left: 5px;
+      flex-shrink: 0;
+    }
+    .tip-icon {
+      width: 14px;
+      height: 14px;
+      background: #E5E7EB;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8.5px;
+      font-weight: 700;
+      color: #6B7280;
+      cursor: help;
+      user-select: none;
+    }
+    .tip-bubble {
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+      position: absolute;
+      left: 0;
+      top: calc(100% + 8px);
+      width: 230px;
+      background: #1F2937;
+      color: #F9FAFB;
+      font-size: 11.5px;
+      line-height: 1.45;
+      padding: 9px 12px;
+      border-radius: 7px;
+      z-index: 200;
+      transition: opacity 0.15s;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+    }
+    .tip-bubble::before {
+      content: '';
+      position: absolute;
+      bottom: 100%;
+      left: 10px;
+      border: 5px solid transparent;
+      border-bottom-color: #1F2937;
+    }
+    .tip-wrap:hover .tip-bubble {
+      visibility: visible;
+      opacity: 1;
+    }
+
+
+    /* ── Modal ────────────────────────────────────── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: white;
+      border-radius: 16px;
+      width: 820px;
+      max-width: 100%;
+      max-height: 90vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      animation: modalIn 0.22s ease;
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-header {
+      padding: 24px 28px 0;
+      flex-shrink: 0;
+    }
+    .modal-close {
+      position: absolute;
+      top: 18px;
+      right: 20px;
+      width: 30px;
+      height: 30px;
+      background: #F3F4F6;
+      border: none;
+      border-radius: 50%;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #6B7280;
+      transition: background 0.15s;
+    }
+    .modal-close:hover { background: #E5E7EB; }
+
+    .modal h2 {
+      font-size: 18px;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 4px;
+    }
+    .modal-subtitle {
+      font-size: 12.5px;
+      color: #6B7280;
+      margin-bottom: 16px;
+    }
+
+    /* Tabs */
+    .est-tabs {
+      display: flex;
+      background: #F3F4F6;
+      border-radius: 8px;
+      padding: 3px;
+      width: fit-content;
+      margin-bottom: 20px;
+    }
+    .est-tab {
+      padding: 6px 18px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      background: transparent;
+      color: #6B7280;
+      transition: all 0.15s;
+    }
+    .est-tab.active {
+      background: white;
+      color: #111827;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+    }
+
+    /* Body layout */
+    .est-body {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+    .est-left {
+      flex: 1;
+      padding: 0 28px 24px;
+      overflow-y: auto;
+    }
+    .est-right {
+      width: 230px;
+      background: #F9FAFB;
+      border-left: 1px solid #F3F4F6;
+      padding: 22px 18px;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    /* Form inputs */
+    .form-group { margin-bottom: 18px; }
+    .form-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .form-label-val {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #6B4EFF;
+    }
+    .form-section-title {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #9CA3AF;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin: 18px 0 10px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      -webkit-appearance: none;
+      height: 5px;
+      border-radius: 99px;
+      background: #E5E7EB;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: #6B4EFF;
+      border: 2.5px solid white;
+      box-shadow: 0 0 0 2px #6B4EFF;
+      cursor: pointer;
+    }
+    .range-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: #9CA3AF;
+      margin-top: 4px;
+    }
+
+    .number-input {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1.5px solid #E5E7EB;
+      border-radius: 7px;
+      font-size: 13px;
+      color: #111827;
+      outline: none;
+      transition: border-color 0.15s;
+      box-sizing: border-box;
+    }
+    .number-input:focus { border-color: #6B4EFF; }
+
+    select.number-input {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236B7280' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 32px;
+    }
+
+    .input-row { display: flex; gap: 10px; }
+    .input-row .form-group { flex: 1; }
+
+    /* Preset chips */
+    .preset-chips {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+    .preset-chip {
+      padding: 9px 11px;
+      border: 1.5px solid #E5E7EB;
+      border-radius: 8px;
+      background: white;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s;
+    }
+    .preset-chip:hover { border-color: #C4B5FD; }
+    .preset-chip.active { border-color: #6B4EFF; background: #F5F3FF; }
+    .preset-chip-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: #111827;
+      display: block;
+      margin-bottom: 2px;
+    }
+    .preset-chip-sub { font-size: 10.5px; color: #6B7280; }
+
+    /* Advanced fields */
+    .advanced-fields { display: none; }
+    .advanced-fields.show { display: block; }
+
+    /* Right panel */
+    .cost-panel-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #9CA3AF;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+    .cost-total {
+      font-size: 30px;
+      font-weight: 800;
+      color: #111827;
+      line-height: 1;
+      margin-bottom: 3px;
+    }
+    .cost-total-sub {
+      font-size: 11px;
+      color: #6B7280;
+      margin-bottom: 18px;
+    }
+    .cost-rows {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 16px;
+    }
+    .cost-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid #F3F4F6;
+      font-size: 12px;
+    }
+    .cost-row-label { color: #6B7280; }
+    .cost-row-val { font-weight: 600; color: #111827; }
+
+    .rec-plan-box {
+      background: #F5F3FF;
+      border: 1.5px solid #DDD6FE;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+    .rec-plan-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #7C3AED;
+      margin-bottom: 2px;
+    }
+    .rec-plan-name {
+      font-size: 16px;
+      font-weight: 800;
+      color: #6B4EFF;
+      margin-bottom: 1px;
+    }
+    .rec-plan-price { font-size: 12px; color: #7C3AED; }
+
+    .result-cta {
+      display: block;
+      background: #6B4EFF;
+      color: white;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      text-decoration: none;
+      transition: background 0.18s;
+    }
+    .result-cta:hover { background: #5a3fe0; }
+    .infra-note {
+      font-size: 10px;
+      color: #9CA3AF;
+      text-align: center;
+      margin-top: 10px;
+      line-height: 1.5;
+    }
+
+    /* ── Plan card buttons ────────────────────────── */
+    .plan-btn-primary, .plan-btn-secondary {
+      display: block;
+      width: 100%;
+      padding: 9px 0;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 14px;
+      border: none;
+      transition: background 0.18s, color 0.18s, border-color 0.18s;
+    }
+    .plan-btn-primary {
+      background: #6B4EFF;
+      color: white;
+    }
+    .plan-btn-primary:hover { background: #5a3fe0; }
+    .plan-btn-secondary {
+      background: transparent;
+      color: #6B4EFF;
+      border: 1.5px solid #6B4EFF;
+    }
+    .plan-btn-secondary:hover { background: #6B4EFF; color: white; }
+
+    /* ── Positioning heading ──────────────────────── */
+    .positioning-heading {
+      margin-bottom: 20px;
+      padding: 28px 32px;
+      background: white;
+      border: 1px solid #E5E7EB;
+      border-radius: 12px;
+    }
+    .positioning-heading h2 {
+      font-size: 18px;
+      font-weight: 700;
+      color: #111827;
+      line-height: 1.45;
+      margin-bottom: 10px;
+    }
+    .positioning-heading p {
+      font-size: 13.5px;
+      color: #6B7280;
+      line-height: 1.6;
+    }
+    .positioning-heading p strong { color: #111827; }
+
+    /* ── Section header sub-label ─────────────────── */
+    .section-header-sub {
+      font-size: 11.5px;
+      font-weight: 400;
+      color: #7C6FCD;
+      margin-left: 8px;
+    }
+
+    /* ── Pay by usage ────────────────────────── */
+    .pay-usage {
+      font-weight: 500 !important;
+    }
+
+    /* ── Table footer estimator link ──────────────── */
+    .table-footer {
+      text-align: center;
+      padding: 20px 0 8px;
+    }
+    .btn-estimator-link {
+      background: none;
+      border: none;
+      color: #6B4EFF;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 0;
+      transition: color 0.15s;
+    }
+    .btn-estimator-link:hover { color: #5a3fe0; text-decoration: underline; }
+
+    /* ── Responsive ───────────────────────────────── */
+    @media (max-width: 768px) {
+      .plan-cards { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .table-container { overflow-x: auto; }
+      table { min-width: 560px; }
+    }
+    @media (max-width: 480px) {
+      .plan-cards { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- ── Header ───────────────────────────────────── -->
+  <header class="header">
+    <a href="#" class="logo">
+      <!-- Phinite logo: stylised brain/circuit icon -->
+      <svg class="logo-icon" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="16" cy="16" r="15" fill="#EDE9FF"/>
+        <path d="M11 12c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.48-.64 2.8-1.66 3.74L19 20h-6l-.34-4.26A4.97 4.97 0 0 1 11 12z" fill="#6B4EFF"/>
+        <rect x="13" y="20" width="6" height="2" rx="1" fill="#6B4EFF"/>
+        <rect x="14" y="22" width="4" height="2" rx="1" fill="#6B4EFF"/>
+        <circle cx="14" cy="12" r="1" fill="white"/>
+        <circle cx="18" cy="12" r="1" fill="white"/>
+        <path d="M14 15.5q2 1.5 4 0" stroke="white" stroke-width="1" stroke-linecap="round" fill="none"/>
+      </svg>
+      <span class="logo-name">phinite</span>
+    </a>
+    <button class="btn-back">Back</button>
+  </header>
+
+  <!-- ── Page Title ─────────────────────────────── -->
+  <div class="page-title">
+    <h1>Select a plan</h1>
+    <p>Pick a plan to get started with Phinite. You can change it anytime.</p>
+  </div>
+
+  <!-- ── Plan Cards ────────────────────────────── -->
+  <div class="plan-cards">
+
+    <!-- Basic -->
+    <div class="plan-card">
+      <div class="plan-label">Pay only for Usage</div>
+      <div class="plan-price">Free</div>
+      <div class="plan-price-sub">To get started.</div>
+      <div class="plan-includes-heading">Includes</div>
+      <ul class="plan-includes">
+        <li>1,000 agent sessions / mo</li>
+        <li>5 users &amp; 1 workspace</li>
+        <li>All builder capabilities</li>
+        <li>SOC 2 &amp; 2FA security</li>
+        <li>Community &amp; email support</li>
+      </ul>
+      <button class="plan-btn-primary">Select Plan</button>
+    </div>
+
+    <!-- Pro -->
+    <div class="plan-card">
+      <div class="plan-label">Professional</div>
+      <div class="plan-price"><sup>$</sup>249</div>
+      <div class="plan-price-sub">/ month · billed monthly</div>
+      <div class="plan-includes-heading">Includes</div>
+      <ul class="plan-includes">
+        <li>10,000 agent sessions / mo</li>
+        <li>20 users &amp; 10 workspaces</li>
+        <li>External Secrets Integration</li>
+        <li>15-day log retention</li>
+        <li>Premium SLA support</li>
+      </ul>
+      <button class="plan-btn-secondary">Contact Us</button>
+    </div>
+
+    <!-- Growth -->
+    <div class="plan-card">
+      <div class="plan-label">Growth</div>
+      <div class="plan-price"><sup>$</sup>949</div>
+      <div class="plan-price-sub">/ month · billed monthly</div>
+      <div class="plan-includes-heading">Includes</div>
+      <ul class="plan-includes">
+        <li>40,000 agent sessions / mo</li>
+        <li>100 users &amp; 100 workspaces</li>
+        <li>10,000 agent graphs</li>
+        <li>30-day log retention</li>
+        <li>Dedicated support</li>
+      </ul>
+      <button class="plan-btn-secondary">Contact Us</button>
+    </div>
+
+    <!-- Enterprise -->
+    <div class="plan-card">
+      <div class="plan-label">Enterprise</div>
+      <div class="plan-price" style="font-size:26px; padding-top:4px;">Contact Us</div>
+      <div class="plan-price-sub">Custom pricing &amp; SLAs</div>
+      <div class="plan-includes-heading">Includes</div>
+      <ul class="plan-includes">
+        <li>Unlimited agent sessions</li>
+        <li>Private Cloud deployment</li>
+        <li>Advanced Observability</li>
+        <li>60-day log retention</li>
+        <li>Value Engineering team</li>
+      </ul>
+      <button class="plan-btn-secondary">Contact Us</button>
+    </div>
+
+  </div><!-- /plan-cards -->
+
+  <!-- ── Positioning heading ───────────────────── -->
+  <div class="positioning-heading">
+    <h2>Traditional automation platforms charge for workflow steps.<br>Phinite charges for agent work.</h2>
+    <p>Agents reason, coordinate tools, and operate complex workflows — making Phinite an <strong>Agentic OS for enterprise systems</strong>.</p>
+  </div>
+
+
+  <!-- ── Comparison Table ───────────────────────── -->
+  <div class="table-container">
+
+    <!-- ── Agent Sessions ── -->
+    <div class="section-header">Pricing</div>
+    <table>
+      <colgroup><col class="col-feature"><col class="col-plan"><col class="col-plan"><col class="col-plan"><col class="col-plan"></colgroup>
+      <thead>
+        <tr>
+          <th>Plan name</th>
+          <th>Basic</th>
+          <th>Pro</th>
+          <th>Growth</th>
+          <th>Enterprise</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <div class="feature-cell">
+              Agent Sessions / Month
+              <span class="tip-wrap">
+                <span class="tip-icon">i</span>
+                <span class="tip-bubble">Production executions triggered externally through deployed agents via APIs, integrations, or external events. Studio executions are never counted and always free.</span>
+              </span>
+            </div>
+          </td>
+          <td class="val">1,000</td>
+          <td class="val">10,000</td>
+          <td class="val">40,000</td>
+          <td class="val">Unlimited</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="feature-cell">
+              Local Studio Runs
+              <span class="tip-wrap">
+                <span class="tip-icon">i</span>
+                <span class="tip-bubble">Free executions within the Phinite Studio editor. These are never counted toward your agent session limit — iterate without cost.</span>
+              </span>
+            </div>
+          </td>
+          <td class="val">Unlimited</td>
+          <td class="val">Unlimited</td>
+          <td class="val">Unlimited</td>
+          <td class="val">Unlimited</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="feature-cell">
+              API Rate Limits
+              <span class="tip-wrap">
+                <span class="tip-icon">i</span>
+                <span class="tip-bubble">Maximum number of API requests per minute for production agent deployments.</span>
+              </span>
+            </div>
+          </td>
+          <td class="val">5 / min</td>
+          <td class="val">10 / min</td>
+          <td class="val">20 / min</td>
+          <td class="val">30 / min</td>
+        </tr>
+        <tr>
+          <td>Price</td>
+          <td class="val" style="font-weight:700; color:#111827;">Free</td>
+          <td class="val" style="font-weight:700; color:#111827;">$249 / mo</td>
+          <td class="val" style="font-weight:700; color:#111827;">$949 / mo</td>
+          <td class="val" style="font-weight:700; color:#111827;">Contact Us</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- ── Infrastructure Costs ── -->
+    <div class="section-header" style="display:flex; align-items:center; justify-content:space-between;">
+      <span>Infrastructure Costs <span class="section-header-sub">100% pass-through — no markup</span></span>
+      <button class="btn-estimator-link" id="openEstimator">⚙ Not sure about your usage? Try the Usage Estimator →</button>
+    </div>
+    <table>
+      <colgroup><col class="col-feature"><col class="col-plan"><col class="col-plan"><col class="col-plan"><col class="col-plan"></colgroup>
+      <tbody>
+        <tr>
+          <td>
+            <div class="feature-cell">
+              Token Costs
+              <span class="tip-wrap">
+                <span class="tip-icon">i</span>
+                <span class="tip-bubble">Input &amp; output tokens billed by your LLM provider (e.g. OpenAI, Anthropic). Passed through at cost with no markup.</span>
+              </span>
+            </div>
+          </td>
+          <td class="val pay-usage">Pay by usage</td>
+          <td class="val pay-usage">Pay by usage</td>
+          <td class="val pay-usage">Pay by usage</td>
+          <td class="val pay-usage">Pay by usage</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="feature-cell">
+              Voice Costs
+              <span class="tip-wrap">
+                <span class="tip-icon">i</span>
+                <span class="tip-bubble">Speech-to-Text &amp; Text-to-Speech costs billed based on audio duration. 100% pass-through from provider pricing.</span>
+              </span>
+            </div>
+          </td>
+          <td class="val pay-usage">Pay by usage</td>
+          <td class="val pay-usage">Pay by usage</td>
+          <td class="val pay-usage">Pay by usage</td>
+          <td class="val pay-usage">Pay by usage</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="feature-cell">
+              Tool Compute
+              <span class="tip-wrap">
+                <span class="tip-icon">i</span>
+                <span class="tip-bubble">Serverless execution time per tool call. Each tool invocation is billed only for its duration. Agent orchestration compute is included in your platform fee and is not part of infra costs.</span>
+              </span>
+            </div>
+          </td>
+          <td class="val pay-usage">Pay by usage</td>
+          <td class="val pay-usage">Pay by usage</td>
+          <td class="val pay-usage">Pay by usage</td>
+          <td class="val pay-usage">Pay by usage</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- ── Teams & Workspaces ── -->
+    <div class="section-header">Teams &amp; Workspaces</div>
+    <table>
+      <colgroup><col class="col-feature"><col class="col-plan"><col class="col-plan"><col class="col-plan"><col class="col-plan"></colgroup>
+      <tbody>
+        <tr>
+          <td>
+            <div class="feature-cell">
+              Users
+            </div>
+          </td>
+          <td class="val">5</td>
+          <td class="val">20</td>
+          <td class="val">100</td>
+          <td class="val">Unlimited</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="feature-cell">
+              Workspaces
+            </div>
+          </td>
+          <td class="val">1</td>
+          <td class="val">10</td>
+          <td class="val">100</td>
+          <td class="val">100+</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="feature-cell">
+              Collaboration
+              <span class="tip-wrap">
+                <span class="tip-icon">i</span>
+                <span class="tip-bubble">Includes shared projects, project admins, project editors, and project viewers for team-based workflows.</span>
+              </span>
+            </div>
+          </td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+        <tr>
+          <td>
+            <div class="feature-cell">
+              Role-Based Access Control
+              <span class="tip-wrap">
+                <span class="tip-icon">i</span>
+                <span class="tip-bubble">Granular permission management based on user roles — admin, editor, and viewer — so the right people have the right access.</span>
+              </span>
+            </div>
+          </td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+        <tr>
+          <td>
+            <div class="feature-cell">
+              Agent Graphs (Flows)
+              <span class="tip-wrap">
+                <span class="tip-icon">i</span>
+                <span class="tip-bubble">Visual flow builder for designing agent orchestration workflows with nodes, connections, and branching logic.</span>
+              </span>
+            </div>
+          </td>
+          <td class="val">50</td>
+          <td class="val">500</td>
+          <td class="val">10,000</td>
+          <td class="val">10,000+</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="feature-cell">
+              Assistants (Projects)
+              <span class="tip-wrap">
+                <span class="tip-icon">i</span>
+                <span class="tip-bubble">Grouped agent projects that bundle related flows, configurations, and memory into a single deployable unit.</span>
+              </span>
+            </div>
+          </td>
+          <td class="val">10</td>
+          <td class="val">100</td>
+          <td class="val">1,000</td>
+          <td class="val">1,000+</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- ── Integrations ── -->
+    <div class="section-header">Integrations</div>
+    <table>
+      <colgroup><col class="col-feature"><col class="col-plan"><col class="col-plan"><col class="col-plan"><col class="col-plan"></colgroup>
+      <tbody>
+        <tr>
+          <td>
+            <div class="feature-cell">Integrations</div>
+          </td>
+          <td class="val">All</td>
+          <td class="val">All</td>
+          <td class="val">All</td>
+          <td class="val">All</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="feature-cell">
+              Bring Your Own Credentials
+              <span class="tip-wrap">
+                <span class="tip-icon">i</span>
+                <span class="tip-bubble">Connect your own external services such as Twilio, Slack, databases, and APIs using your own credentials. Phinite never stores them unencrypted.</span>
+              </span>
+            </div>
+          </td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+        <tr>
+          <td>
+            <div class="feature-cell">Request Custom Integrations</div>
+          </td>
+          <td><span class="dash">—</span></td>
+          <td><span class="dash">—</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- ── Observability ── -->
+    <div class="section-header">Observability</div>
+    <table>
+      <colgroup><col class="col-feature"><col class="col-plan"><col class="col-plan"><col class="col-plan"><col class="col-plan"></colgroup>
+      <tbody>
+        <tr>
+          <td>
+            <div class="feature-cell">
+              Session Logs
+              <span class="tip-wrap">
+                <span class="tip-icon">i</span>
+                <span class="tip-bubble">Full execution logs for every agent session, including inputs, outputs, tool calls, and errors.</span>
+              </span>
+            </div>
+          </td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+        <tr>
+          <td>
+            <div class="feature-cell">
+              Log Retention
+              <span class="tip-wrap">
+                <span class="tip-icon">i</span>
+                <span class="tip-bubble">How long session logs and execution history are stored and accessible. Upgrade for longer retention to support audits and debugging.</span>
+              </span>
+            </div>
+          </td>
+          <td class="val">7 days</td>
+          <td class="val">15 days</td>
+          <td class="val">30 days</td>
+          <td class="val">60 days</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="feature-cell">
+              Advanced Observability
+              <span class="tip-wrap">
+                <span class="tip-icon">i</span>
+                <span class="tip-bubble">Includes agent traces, execution metrics, and detailed debugging insights. Visualise step-by-step agent reasoning in production.</span>
+              </span>
+            </div>
+          </td>
+          <td><span class="dash">—</span></td>
+          <td><span class="dash">—</span></td>
+          <td><span class="dash">—</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+        <tr>
+          <td>
+            <div class="feature-cell">
+              External Log Streaming
+              <span class="tip-wrap">
+                <span class="tip-icon">i</span>
+                <span class="tip-bubble">Stream logs to external observability services such as Datadog, Splunk, or custom endpoints via webhook.</span>
+              </span>
+            </div>
+          </td>
+          <td><span class="dash">—</span></td>
+          <td><span class="dash">—</span></td>
+          <td><span class="dash">—</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- ── Storage & RAG ── -->
+    <div class="section-header">Storage &amp; RAG Data</div>
+    <table>
+      <colgroup><col class="col-feature"><col class="col-plan"><col class="col-plan"><col class="col-plan"><col class="col-plan"></colgroup>
+      <tbody>
+        <tr>
+          <td>
+            <div class="feature-cell">
+              RAG File Storage
+              <span class="tip-wrap">
+                <span class="tip-icon">i</span>
+                <span class="tip-bubble">Vector-indexed file storage for Retrieval-Augmented Generation. Billed based on actual storage and indexing usage across all plans.</span>
+              </span>
+            </div>
+          </td>
+          <td colspan="4" class="val" style="text-align:center; color:#6B7280;">Usage-based billing on all plans</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="feature-cell">Max File Size</div>
+          </td>
+          <td colspan="4" class="val" style="text-align:center;">100 MB</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- ── Security ── -->
+    <div class="section-header">Security</div>
+    <table>
+      <colgroup><col class="col-feature"><col class="col-plan"><col class="col-plan"><col class="col-plan"><col class="col-plan"></colgroup>
+      <tbody>
+        <tr>
+          <td>
+            <div class="feature-cell">
+              SOC 2 Compliance
+              <span class="tip-wrap">
+                <span class="tip-icon">i</span>
+                <span class="tip-bubble">Service Organization Control Type 2 certification — an independent audit confirming security, availability, and confidentiality controls.</span>
+              </span>
+            </div>
+          </td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+        <tr>
+          <td>
+            <div class="feature-cell">Two-Factor Authentication</div>
+          </td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+        <tr>
+          <td>
+            <div class="feature-cell">
+              Secrets Manager
+              <span class="tip-wrap">
+                <span class="tip-icon">i</span>
+                <span class="tip-bubble">Securely store and manage API keys, tokens, and credentials used by your agents — encrypted at rest and in transit.</span>
+              </span>
+            </div>
+          </td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+        <tr>
+          <td>
+            <div class="feature-cell">
+              External Secrets Integration
+              <span class="tip-wrap">
+                <span class="tip-icon">i</span>
+                <span class="tip-bubble">Connect external secret managers such as AWS Secrets Manager, HashiCorp Vault, or Azure Key Vault to centralise credential governance.</span>
+              </span>
+            </div>
+          </td>
+          <td><span class="dash">—</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+        <tr>
+          <td>
+            <div class="feature-cell">
+              BYOK (Bring Your Own Keys)
+              <span class="tip-wrap">
+                <span class="tip-icon">i</span>
+                <span class="tip-bubble">Use your own API keys for LLM providers (e.g. OpenAI, Anthropic). Billing and data control stay with your organisation.</span>
+              </span>
+            </div>
+          </td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- ── Builder Capabilities ── -->
+    <div class="section-header">Builder Capabilities</div>
+    <table>
+      <colgroup><col class="col-feature"><col class="col-plan"><col class="col-plan"><col class="col-plan"><col class="col-plan"></colgroup>
+      <tbody>
+        <tr>
+          <td>
+            <div class="feature-cell">
+              Flow Builder
+              <span class="tip-wrap">
+                <span class="tip-icon">i</span>
+                <span class="tip-bubble">Visual drag-and-drop editor for building agent orchestration workflows with nodes, edges, and conditional logic.</span>
+              </span>
+            </div>
+          </td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+        <tr>
+          <td><div class="feature-cell">Custom Nodes</div></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+        <tr>
+          <td><div class="feature-cell">Child &amp; Master Nodes</div></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+        <tr>
+          <td><div class="feature-cell">Global &amp; User Variables</div></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+        <tr>
+          <td><div class="feature-cell">Workflow Templates</div></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+        <tr>
+          <td><div class="feature-cell">Workflow History</div></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+        <tr>
+          <td><div class="feature-cell">Debugging Editor</div></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+        <tr>
+          <td><div class="feature-cell">AI Assistant</div></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+        <tr>
+          <td><div class="feature-cell">Code Editor (Python / Curl Import)</div></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+        <tr>
+          <td>
+            <div class="feature-cell">
+              Flow as API
+              <span class="tip-wrap">
+                <span class="tip-icon">i</span>
+                <span class="tip-bubble">Expose any workflow as a callable REST API endpoint for external systems to trigger agent sessions programmatically.</span>
+              </span>
+            </div>
+          </td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- ── Environments ── -->
+    <div class="section-header">Environments</div>
+    <table>
+      <colgroup><col class="col-feature"><col class="col-plan"><col class="col-plan"><col class="col-plan"><col class="col-plan"></colgroup>
+      <tbody>
+        <tr>
+          <td><div class="feature-cell">Development</div></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+        <tr>
+          <td><div class="feature-cell">Staging</div></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+        <tr>
+          <td><div class="feature-cell">Production</div></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- ── Support ── -->
+    <div class="section-header">Support</div>
+    <table>
+      <colgroup><col class="col-feature"><col class="col-plan"><col class="col-plan"><col class="col-plan"><col class="col-plan"></colgroup>
+      <tbody>
+        <tr>
+          <td><div class="feature-cell">Community Forum</div></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+        <tr>
+          <td><div class="feature-cell">Email Support</div></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+        <tr>
+          <td>
+            <div class="feature-cell">
+              Premium SLA
+              <span class="tip-wrap">
+                <span class="tip-icon">i</span>
+                <span class="tip-bubble">Service Level Agreement with guaranteed response times and uptime commitments, backed by contractual obligations.</span>
+              </span>
+            </div>
+          </td>
+          <td><span class="dash">—</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+        <tr>
+          <td><div class="feature-cell">Dedicated Support</div></td>
+          <td><span class="dash">—</span></td>
+          <td><span class="dash">—</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+        <tr>
+          <td>
+            <div class="feature-cell">
+              Value Engineering
+              <span class="tip-wrap">
+                <span class="tip-icon">i</span>
+                <span class="tip-bubble">Dedicated technical resources to help design, optimise, and scale your AI agent systems — hands-on partnership for complex deployments.</span>
+              </span>
+            </div>
+          </td>
+          <td><span class="dash">—</span></td>
+          <td><span class="dash">—</span></td>
+          <td><span class="dash">—</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- ── Deployment ── -->
+    <div class="section-header">Deployment</div>
+    <table>
+      <colgroup><col class="col-feature"><col class="col-plan"><col class="col-plan"><col class="col-plan"><col class="col-plan"></colgroup>
+      <tbody>
+        <tr>
+          <td><div class="feature-cell">Phinite Cloud</div></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+        <tr>
+          <td>
+            <div class="feature-cell">
+              Private Cloud
+              <span class="tip-wrap">
+                <span class="tip-icon">i</span>
+                <span class="tip-bubble">Deploy Phinite infrastructure in your own cloud environment (AWS, Azure, GCP) for maximum data sovereignty and compliance.</span>
+              </span>
+            </div>
+          </td>
+          <td><span class="dash">—</span></td>
+          <td><span class="dash">—</span></td>
+          <td><span class="dash">—</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- ── Billing ── -->
+    <div class="section-header">Billing</div>
+    <table>
+      <colgroup><col class="col-feature"><col class="col-plan"><col class="col-plan"><col class="col-plan"><col class="col-plan"></colgroup>
+      <tbody>
+        <tr>
+          <td><div class="feature-cell">Credit Card Billing</div></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+        <tr>
+          <td><div class="feature-cell">Pay by Invoice</div></td>
+          <td><span class="dash">—</span></td>
+          <td><span class="dash">—</span></td>
+          <td><span class="dash">—</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+        <tr>
+          <td><div class="feature-cell">Sales Procurement</div></td>
+          <td><span class="dash">—</span></td>
+          <td><span class="dash">—</span></td>
+          <td><span class="dash">—</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+  </div><!-- /table-container -->
+
+
+</div><!-- /page -->
+
+
+<!-- ═══════════════════════════════════════════════
+     Usage Estimator Modal
+═══════════════════════════════════════════════ -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+
+    <button class="modal-close" id="closeModal" aria-label="Close">✕</button>
+
+    <div class="modal-header">
+      <h2 id="modalTitle">⚙ Cost Estimator</h2>
+      <p class="modal-subtitle">Estimate your monthly Phinite cost. Infrastructure is 100% pass-through — no markup.</p>
+      <div class="est-tabs">
+        <button class="est-tab active" id="tabQuick">Quick Estimate</button>
+        <button class="est-tab" id="tabAdvanced">Advanced</button>
+      </div>
+    </div>
+
+    <div class="est-body">
+
+      <!-- LEFT: Inputs -->
+      <div class="est-left">
+
+        <div class="form-section-title">Plan</div>
+
+        <div class="form-group">
+          <label class="form-label" for="selPlan">Select Plan</label>
+          <select class="number-input" id="selPlan">
+            <option value="basic">Basic — Free (1,000 sessions/mo)</option>
+            <option value="pro" selected>Pro — $249 / mo (10,000 sessions)</option>
+            <option value="growth">Growth — $949 / mo (40,000 sessions)</option>
+            <option value="enterprise">Enterprise — Contact Us</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">
+            Agent Sessions / Month
+            <span class="form-label-val" id="sessionsLabel">5,000</span>
+          </label>
+          <input type="range" id="sessionsSlider" min="0" max="100" value="15" />
+          <div class="range-labels">
+            <span>0</span><span>10k</span><span>20k</span><span>40k</span><span>100k+</span>
+          </div>
+        </div>
+
+        <div class="form-section-title">Agent Type</div>
+        <div class="preset-chips" id="presetChips">
+          <button class="preset-chip" data-llm-calls="3" data-tokens="2000" data-runtime="3">
+            <span class="preset-chip-name">Simple Chatbot</span>
+            <span class="preset-chip-sub">~2k tokens / session</span>
+          </button>
+          <button class="preset-chip active" data-llm-calls="5" data-tokens="8000" data-runtime="6">
+            <span class="preset-chip-name">RAG Assistant</span>
+            <span class="preset-chip-sub">~8k tokens / session</span>
+          </button>
+          <button class="preset-chip" data-llm-calls="6" data-tokens="4000" data-runtime="8">
+            <span class="preset-chip-name">Automation Agent</span>
+            <span class="preset-chip-sub">~4k tokens / session</span>
+          </button>
+          <button class="preset-chip" data-llm-calls="8" data-tokens="12000" data-runtime="15">
+            <span class="preset-chip-name">Multi-tool AI Agent</span>
+            <span class="preset-chip-sub">~12k tokens / session</span>
+          </button>
+        </div>
+
+        <!-- Advanced fields -->
+        <div class="advanced-fields" id="advancedFields">
+
+          <div class="form-section-title" style="margin-top:22px;">Agent Behavior</div>
+          <div class="input-row">
+            <div class="form-group">
+              <label class="form-label" for="llmCalls">LLM calls / session</label>
+              <input class="number-input" type="number" id="llmCalls" value="5" min="1" max="50" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="tokensPerCall">Tokens / call</label>
+              <input class="number-input" type="number" id="tokensPerCall" value="8000" min="100" />
+            </div>
+          </div>
+          <div class="input-row">
+            <div class="form-group">
+              <label class="form-label" for="runtimeSec">Runtime (sec)</label>
+              <input class="number-input" type="number" id="runtimeSec" value="6" min="1" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="selModel">LLM Model</label>
+              <select class="number-input" id="selModel">
+                <option value="0.000005">GPT-4o</option>
+                <option value="0.000004" selected>Claude Sonnet</option>
+                <option value="0.0000005">GPT-3.5 / Haiku</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-section-title">RAG Data</div>
+          <div class="input-row">
+            <div class="form-group">
+              <label class="form-label" for="ragFiles">Files uploaded</label>
+              <input class="number-input" type="number" id="ragFiles" value="100" min="0" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="ragFileMB">Avg size (MB)</label>
+              <input class="number-input" type="number" id="ragFileMB" value="10" min="0" />
+            </div>
+          </div>
+
+        </div><!-- /advanced-fields -->
+
+      </div><!-- /est-left -->
+
+      <!-- RIGHT: Live estimate -->
+      <div class="est-right">
+        <div class="cost-panel-label">Monthly Estimate</div>
+        <div class="cost-total" id="costTotal">$—</div>
+        <div class="cost-total-sub">estimated / month</div>
+
+        <div class="cost-rows">
+          <div class="cost-row">
+            <span class="cost-row-label">Platform</span>
+            <span class="cost-row-val" id="crPlatform">—</span>
+          </div>
+          <div class="cost-row">
+            <span class="cost-row-label">Session Overage</span>
+            <span class="cost-row-val" id="crOverage">—</span>
+          </div>
+          <div class="cost-row">
+            <span class="cost-row-label">LLM Tokens</span>
+            <span class="cost-row-val" id="crLlm">—</span>
+          </div>
+          <div class="cost-row">
+            <span class="cost-row-label">Compute</span>
+            <span class="cost-row-val" id="crCompute">—</span>
+          </div>
+          <div class="cost-row">
+            <span class="cost-row-label">Storage</span>
+            <span class="cost-row-val" id="crStorage">—</span>
+          </div>
+          <div class="cost-row">
+            <span class="cost-row-label">Embeddings</span>
+            <span class="cost-row-val" id="crEmbed">—</span>
+          </div>
+        </div>
+
+        <div class="rec-plan-box">
+          <div class="rec-plan-label">Recommended Plan</div>
+          <div class="rec-plan-name" id="recPlanName">Pro</div>
+          <div class="rec-plan-price" id="recPlanPrice">$249 / mo</div>
+        </div>
+
+        <a class="result-cta" id="resultCta" href="#">Contact Us →</a>
+        <p class="infra-note">Infrastructure costs are pass-through at cost. No Phinite markup.</p>
+      </div><!-- /est-right -->
+
+    </div><!-- /est-body -->
+
+  </div>
+</div>
+
+
+<script>
+  /* ── Plans ─────────────────────────────────────── */
+  const PLANS = {
+    basic:      { name:'Basic',      price:0,   sessions:1000,    overage:0.15, label:'Free',        cta:'Select Plan' },
+    pro:        { name:'Pro',        price:249,  sessions:10000,   overage:0.05, label:'$249 / mo',   cta:'Contact Us' },
+    growth:     { name:'Growth',     price:949,  sessions:40000,   overage:0.03, label:'$949 / mo',   cta:'Contact Us' },
+    enterprise: { name:'Enterprise', price:null, sessions:Infinity,overage:0,    label:'Contact Us',  cta:'Contact Sales' }
+  };
+
+  /* ── Rates ──────────────────────────────────────── */
+  const COMPUTE_PER_SEC  = 0.00015;   // $/sec serverless
+  const STORAGE_PER_GB   = 0.023;     // $/GB/mo
+  const EMBED_PER_TOKEN  = 0.0000001; // $/token
+
+  /* ── Helpers ────────────────────────────────────── */
+  function sliderToSessions(v) {
+    v = +v;
+    if (v === 0)  return 0;
+    if (v <= 20)  return Math.round(v * 50);
+    if (v <= 40)  return Math.round(1000 + (v - 20) * 450);
+    if (v <= 70)  return Math.round(10000 + (v - 40) * 1000);
+    return Math.round(40000 + (v - 70) * 2000);
+  }
+
+  function fmt(n) {
+    if (n === null || n === undefined) return '—';
+    if (n === 0) return '$0';
+    if (n < 0.005) return '<$0.01';
+    if (n < 10)   return '$' + n.toFixed(2);
+    if (n < 1000) return '$' + Math.round(n);
+    return '$' + Math.round(n).toLocaleString();
+  }
+
+  /* ── State ──────────────────────────────────────── */
+  let activePreset = document.querySelector('.preset-chip.active');
+  let isAdvanced   = false;
+
+  /* ── Calculate ──────────────────────────────────── */
+  function calculate() {
+    const sessions = sliderToSessions(+document.getElementById('sessionsSlider').value);
+    const planKey  = document.getElementById('selPlan').value;
+    const plan     = PLANS[planKey];
+
+    // Agent behavior — preset or advanced inputs
+    let llmCalls, tokensPerCall, runtimeSec, modelPrice, ragFiles, ragFileMB;
+    if (isAdvanced) {
+      llmCalls      = +document.getElementById('llmCalls').value      || 5;
+      tokensPerCall = +document.getElementById('tokensPerCall').value  || 8000;
+      runtimeSec    = +document.getElementById('runtimeSec').value     || 6;
+      modelPrice    = +document.getElementById('selModel').value       || 0.000004;
+      ragFiles      = +document.getElementById('ragFiles').value       || 0;
+      ragFileMB     = +document.getElementById('ragFileMB').value      || 0;
+    } else {
+      llmCalls      = +(activePreset?.dataset.llmCalls || 5);
+      tokensPerCall = +(activePreset?.dataset.tokens   || 8000);
+      runtimeSec    = +(activePreset?.dataset.runtime  || 6);
+      modelPrice    = 0.000004; // Claude Sonnet default
+      ragFiles      = 0;
+      ragFileMB     = 0;
+    }
+
+    // Platform
+    const platformCost = plan.price || 0;
+
+    // Session overage
+    const overageSessions = plan.sessions === Infinity ? 0 : Math.max(0, sessions - plan.sessions);
+    const overageCost     = overageSessions * plan.overage;
+
+    // LLM
+    const tokensPerSession = llmCalls * tokensPerCall;
+    const llmCost          = sessions * tokensPerSession * modelPrice;
+
+    // Compute
+    const computeCost = sessions * runtimeSec * COMPUTE_PER_SEC;
+
+    // Storage & Embeddings
+    const storageGB   = (ragFiles * ragFileMB) / 1024;
+    const storageCost = storageGB * STORAGE_PER_GB;
+    const embedTokens = ragFiles * 5000;
+    const embedCost   = embedTokens * EMBED_PER_TOKEN;
+
+    const total = platformCost + overageCost + llmCost + computeCost + storageCost + embedCost;
+
+    // Recommended plan by session count
+    let recKey = 'basic';
+    if      (sessions > 40000) recKey = 'enterprise';
+    else if (sessions > 10000) recKey = 'growth';
+    else if (sessions > 1000)  recKey = 'pro';
+    const rec = PLANS[recKey];
+
+    // Update UI
+    document.getElementById('costTotal').textContent   = planKey === 'enterprise' ? 'Custom' : fmt(total);
+    document.getElementById('crPlatform').textContent  = planKey === 'enterprise' ? 'Custom' : fmt(platformCost);
+    document.getElementById('crOverage').textContent   = overageSessions > 0 ? fmt(overageCost) : '—';
+    document.getElementById('crLlm').textContent       = fmt(llmCost);
+    document.getElementById('crCompute').textContent   = fmt(computeCost);
+    document.getElementById('crStorage').textContent   = ragFiles > 0 ? fmt(storageCost) : '—';
+    document.getElementById('crEmbed').textContent     = ragFiles > 0 ? fmt(embedCost)   : '—';
+    document.getElementById('recPlanName').textContent  = rec.name;
+    document.getElementById('recPlanPrice').textContent = rec.label;
+    document.getElementById('resultCta').textContent    = rec.cta + ' →';
+  }
+
+  /* ── Slider ─────────────────────────────────────── */
+  const slider = document.getElementById('sessionsSlider');
+  const sesLbl = document.getElementById('sessionsLabel');
+  slider.addEventListener('input', () => {
+    const s = sliderToSessions(+slider.value);
+    sesLbl.textContent = s >= 100000 ? '100,000+' : s.toLocaleString();
+    calculate();
+  });
+
+  /* ── Plan select ────────────────────────────────── */
+  document.getElementById('selPlan').addEventListener('change', calculate);
+
+  /* ── Preset chips ───────────────────────────────── */
+  document.getElementById('presetChips').addEventListener('click', e => {
+    const chip = e.target.closest('.preset-chip');
+    if (!chip) return;
+    document.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    activePreset = chip;
+    if (isAdvanced) {
+      document.getElementById('llmCalls').value      = chip.dataset.llmCalls;
+      document.getElementById('tokensPerCall').value = chip.dataset.tokens;
+      document.getElementById('runtimeSec').value    = chip.dataset.runtime;
+    }
+    calculate();
+  });
+
+  /* ── Advanced inputs ────────────────────────────── */
+  ['llmCalls','tokensPerCall','runtimeSec','selModel','ragFiles','ragFileMB'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', calculate);
+  });
+
+  /* ── Tabs ───────────────────────────────────────── */
+  document.getElementById('tabQuick').addEventListener('click', () => {
+    document.getElementById('tabQuick').classList.add('active');
+    document.getElementById('tabAdvanced').classList.remove('active');
+    document.getElementById('advancedFields').classList.remove('show');
+    isAdvanced = false;
+    calculate();
+  });
+  document.getElementById('tabAdvanced').addEventListener('click', () => {
+    document.getElementById('tabAdvanced').classList.add('active');
+    document.getElementById('tabQuick').classList.remove('active');
+    document.getElementById('advancedFields').classList.add('show');
+    isAdvanced = true;
+    calculate();
+  });
+
+  /* ── Modal open / close ─────────────────────────── */
+  const overlay  = document.getElementById('modalOverlay');
+  const openBtn  = document.getElementById('openEstimator');
+  const closeBtn = document.getElementById('closeModal');
+
+  openBtn.addEventListener('click', () => { overlay.classList.add('open'); calculate(); });
+  closeBtn.addEventListener('click', () => overlay.classList.remove('open'));
+  overlay.addEventListener('click', e => { if (e.target === overlay) overlay.classList.remove('open'); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') overlay.classList.remove('open'); });
+</script>
+
+</body>
+</html>
